@@ -1,0 +1,20 @@
+{
+  "name": "barcode-inventory-sales",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser-based barcode inventory and sales system",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "@zxing/browser": "^0.2.1",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsbarcode": "^3.12.1",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.14.0",
+    "zod": "^3.24.2"
+  }
+}
