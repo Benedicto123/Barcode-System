@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Barcode Inventory",
+    "slug": "barcode-inventory",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Barcode Inventory to scan product barcodes."
+        }
+      ],
+      "expo-sqlite"
+    ],
+    "android": {
+      "package": "com.barcodeinventory.app"
+    },
+    "ios": {
+      "bundleIdentifier": "com.barcodeinventory.app"
+    }
+  }
+}
