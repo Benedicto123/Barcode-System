@@ -1,4 +1,4 @@
-# Counterpoint — Barcode Inventory & Sales
+﻿# Counterpoint — Barcode Inventory & Sales
 
 A browser-based inventory, point-of-sale, team, reporting, and receipt system built with Node.js, Express, SQLite, and a responsive browser UI.
 

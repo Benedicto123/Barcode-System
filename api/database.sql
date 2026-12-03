@@ -1,0 +1,69 @@
+CREATE DATABASE IF NOT EXISTS barcode_inventory
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+USE barcode_inventory;
+
+CREATE TABLE IF NOT EXISTS users (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  pin_hash CHAR(64) NOT NULL,
+  role ENUM('owner', 'admin', 'staff') NOT NULL,
+  active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL,
+  INDEX users_pin_active (pin_hash, active)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS products (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  barcode VARCHAR(128) NOT NULL UNIQUE,
+  name VARCHAR(255) NOT NULL,
+  price_cents BIGINT UNSIGNED NOT NULL,
+  tax_rate TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  stock_qty BIGINT NOT NULL DEFAULT 0,
+  category VARCHAR(120) NULL,
+  active TINYINT(1) NOT NULL DEFAULT 1,
+  created_by BIGINT UNSIGNED NULL,
+  created_at DATETIME NOT NULL,
+  CONSTRAINT products_created_by_fk FOREIGN KEY (created_by) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS sales (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  cashier_id BIGINT UNSIGNED NULL,
+  subtotal_cents BIGINT UNSIGNED NOT NULL,
+  tax_cents BIGINT UNSIGNED NOT NULL,
+  discount_cents BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  total_cents BIGINT UNSIGNED NOT NULL,
+  payment_method VARCHAR(32) NOT NULL,
+  created_at DATETIME NOT NULL,
+  CONSTRAINT sales_cashier_fk FOREIGN KEY (cashier_id) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS sale_items (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  sale_id BIGINT UNSIGNED NOT NULL,
+  product_id BIGINT UNSIGNED NOT NULL,
+  qty INT UNSIGNED NOT NULL,
+  unit_price_cents BIGINT UNSIGNED NOT NULL,
+  line_total_cents BIGINT UNSIGNED NOT NULL,
+  CONSTRAINT sale_items_sale_fk FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE,
+  CONSTRAINT sale_items_product_fk FOREIGN KEY (product_id) REFERENCES products(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS audit_log (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT UNSIGNED NULL,
+  action VARCHAR(120) NOT NULL,
+  details TEXT NOT NULL,
+  created_at DATETIME NOT NULL,
+  CONSTRAINT audit_user_fk FOREIGN KEY (user_id) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS api_tokens (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT UNSIGNED NOT NULL,
+  token_hash CHAR(64) NOT NULL UNIQUE,
+  expires_at DATETIME NOT NULL,
+  CONSTRAINT api_tokens_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX api_tokens_expiry (expires_at)
+) ENGINE=InnoDB;
